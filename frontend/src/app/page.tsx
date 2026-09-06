@@ -1474,15 +1474,7 @@ function Composer({
   const activePreviewIndex = previewIndex ?? 0;
   const previewItem = previewIndex !== null ? references[activePreviewIndex] ?? null : null;
   const visibleReferences = references.slice(0, 4);
-  const imageReferenceCount = references.filter((item) => item.kind === "image").length;
   const referenceBadgeCount = references.length;
-  const vertexVeo = isVertexVeoModel(selectedVideoModel);
-  const videoReferenceHint =
-    isVideoGenerationNode && imageReferenceCount > 0
-      ? vertexVeo
-        ? "Vertex Veo 使用第一张上游图片作为视频首帧，其余图片不会直接发送"
-        : `当前模型支持多图参考，将引用${imageReferenceCount}张图片`
-      : "";
   const selectedModelLabel = isVideoGenerationNode
     ? modelLabel(videoModels, selectedVideoModel, "视频模型")
     : isTextGenerationNode
@@ -1653,17 +1645,6 @@ function Composer({
                   </div>
                 ))}
               </div>
-              {isVideoGenerationNode && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {videoReferenceHint && (
-                    <span
-                      className="rounded-full border border-cyan-300/25 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-100"
-                    >
-                      {videoReferenceHint}
-                    </span>
-                  )}
-                </div>
-              )}
             </div>
           ) : (
             <button
