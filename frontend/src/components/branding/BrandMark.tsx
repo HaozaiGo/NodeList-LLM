@@ -19,6 +19,23 @@ export function BrandMark({
   const branding = useBranding();
   if (!branding || (!branding.logo_url && branding.name.trim() === "NodeList AI")) return null;
 
+  if (branding.name.trim().toLowerCase() === "enepath.top") {
+    return (
+      <span
+        role="img"
+        aria-label="BLACKCOMIC .AI"
+        className={cn(
+          "inline-flex shrink-0 items-center whitespace-nowrap uppercase text-white",
+          showName ? "h-9 gap-2 text-lg sm:text-2xl" : "h-10 gap-1 text-xs"
+        )}
+        style={{ fontFamily: "ui-sans-serif, system-ui, sans-serif", letterSpacing: 0 }}
+      >
+        <span aria-hidden="true" className={cn("font-black", nameClassName)}>BLACKCOMIC</span>
+        <span aria-hidden="true" className="font-bold text-[#9d4edd]">.AI</span>
+      </span>
+    );
+  }
+
   const logoUrl = resolveMediaUrl(branding.logo_url);
 
   return (
