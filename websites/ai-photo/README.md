@@ -14,6 +14,8 @@ Open `/site.php` for the original showcase, with local CSS, JavaScript, WebP art
 
 Live: https://viberai.online/ on `35.241.105.124`.
 
+`/app` and `/app/` serve the current homepage through an internal Caddy mapping, preserving query parameters. Paths beneath `/app/` resolve against the same public files so relative assets continue to load. The original showcase remains at `/site.php`.
+
 The independent PHP 8.4 / Apache service runs behind Caddy with automatic HTTPS. Server files live under `~/viberai-photo/releases/<commit>/public`. Only `index.php`, `site.php`, and `assets/` are served; encrypted packages, deployment scripts, transport keys, and screenshots are excluded. cURL and JSON are checked before traffic is switched.
 
 Deployment source is the `codex/viberai-php-site` branch in the existing repository, using `.github/workflows/viberai-photo.yml`. The private homepage is encrypted with the destination server's public transport key using RSA-OAEP-SHA256 and AES-256-CBC with a separate HMAC-SHA256 key; the server verifies integrity and decrypts it outside the GitHub runner. No plaintext homepage credentials are committed. `deploy.sh` validates PHP, required extensions, the original showcase, and Caddy before switching the domain, retains previous routing for rollback, and does not prune Docker data.

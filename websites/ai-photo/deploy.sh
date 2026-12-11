@@ -32,7 +32,16 @@ block = f'''{begin}
 viberai.online {{
     encode zstd gzip
     header -Server
-    reverse_proxy {service}:80
+    handle /app {{
+        rewrite * /index.php
+        reverse_proxy {service}:80
+    }}
+    handle_path /app/* {{
+        reverse_proxy {service}:80
+    }}
+    handle {{
+        reverse_proxy {service}:80
+    }}
 }}
 {end}'''
 if begin in text:
