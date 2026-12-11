@@ -1,0 +1,45 @@
+name: Deploy Viber AI PHP showcase
+
+on:
+  push:
+    branches: [codex/viberai-php-site]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viberai-photo-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate public website
+        run: |
+          php -l websites/ai-photo/index.php
+          node --check websites/ai-photo/assets/site.js
+          bash -n websites/ai-photo/deploy.sh
+      - name: Configure deployment SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/viberai_deploy
+          chmod 600 ~/.ssh/viberai_deploy
+          ssh-keyscan -H 35.241.105.124 >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Deploy independent PHP website
+        env:
+          RELEASE_ID: ${{ github.sha }}
+        run: |
+          tar -czf - -C websites/ai-photo index.php assets \
+          | ssh -o BatchMode=yes -i ~/.ssh/viberai_deploy huangguojie@35.241.105.124 \
+              "mkdir -p ~/viberai-photo/releases/$RELEASE_ID/public && tar -xzf - -C ~/viberai-photo/releases/$RELEASE_ID/public"
+          ssh -o BatchMode=yes -i ~/.ssh/viberai_deploy huangguojie@35.241.105.124 \
+            "bash -s -- $RELEASE_ID" < websites/ai-photo/deploy.sh
+      - name: Remove runner SSH key
+        if: always()
+        run: rm -f ~/.ssh/viberai_deploy
